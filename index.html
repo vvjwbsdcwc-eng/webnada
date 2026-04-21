@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock 😏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            background: #000;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ══ LAYAR 1: PIN ══ */
+        #lock {
+            background: #1a0010;
+            gap: 24px;
+        }
+
+        #lock h1 {
+            font-size: 20px;
+            font-weight: 500;
+            color: #ffb6d9;
+        }
+
+        .pin-box {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #ff80b5;
+            transition: background 0.15s;
+        }
+
+        .dot.filled {
+            background: #ff80b5;
+            border-color: #ff80b5;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .key {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 105, 180, 0.1);
+            border: 1.5px solid rgba(255, 105, 180, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            cursor: pointer;
+            user-select: none;
+            color: #ffe0ef;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .key:active {
+            transform: scale(0.92);
+            background: rgba(255, 105, 180, 0.3);
+        }
+
+        .key.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .key.delete {
+            font-size: 22px;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px);
+            }
+
+            40% {
+                transform: translateX(8px);
+            }
+
+            60% {
+                transform: translateX(-6px);
+            }
+
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        /* ══ LAYAR 2: HI PRETTY ══ */
+        #next {
+            background: linear-gradient(160deg, #ffe0ef 0%, #ffc2d9 40%, #ffadd0 100%);
+            gap: 0;
+        }
+
+        .sticker {
+            width: 190px;
+            margin-bottom: 24px;
+            animation: bounceIn 0.6s cubic-bezier(.36, 1.56, .64, 1) both;
+        }
+
+        .greeting {
+            font-size: 36px;
+            font-weight: 900;
+            color: #9b1a4e;
+            margin-bottom: 32px;
+            animation: fadeUp 0.5s 0.2s ease both;
+        }
+
+        .tap-btn {
+            background: #c0185e;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 18px 52px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            animation: fadeUp 0.5s 0.35s ease both;
+            transition: transform 0.15s, background 0.15s;
+        }
+
+        .tap-btn:active {
+            transform: scale(0.95);
+            background: #8f1045;
+        }
+
+        /* ══ LAYAR 3: SPOTIFY CARD ══ */
+        #spotify {
+            background: linear-gradient(160deg, #ffe0ef 0%, #ffc2d9 50%, #ffadd0 100%);
+            padding: 24px 20px;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .sp-card {
+            width: 100%;
+            max-width: 380px;
+            background: #7a1040;
+            border-radius: 18px;
+            overflow: hidden;
+            animation: fadeUp 0.5s ease both;
+            box-shadow: 0 8px 32px rgba(120, 0, 60, 0.25);
+        }
+
+        .sp-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px 18px 14px;
+        }
+
+        .sp-cover {
+            width: 110px;
+            height: 110px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f5c0d8;
+        }
+
+        .sp-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-top: 4px;
+        }
+
+        .sp-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: #ffe0ef;
+            line-height: 1.1;
+        }
+
+        .sp-artist {
+            font-size: 14px;
+            color: #f0a0c0;
+            margin-bottom: 4px;
+        }
+
+        .sp-save {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #f0a0c0;
+        }
+
+        /* Progress bar */
+        .sp-progress-wrap {
+            padding: 0 18px 10px;
+        }
+
+        .sp-progress-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .sp-progress-fill {
+            height: 100%;
+            background: #ff80b5;
+            width: 0%;
+            border-radius: 99px;
+            transition: width 0.5s linear;
+        }
+
+        .sp-time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #c07090;
+            margin-top: 4px;
+        }
+
+        .sp-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sp-preview-badge {
+            background: rgba(0, 0, 0, 0.4);
+            color: #ddd;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .sp-btns {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 22px;
+            color: #f0a0c0;
+        }
+
+        .sp-btns span {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sp-play-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: #7a1040;
+            transition: transform 0.15s;
+            flex-shrink: 0;
+        }
+
+        .sp-play-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Equalizer animasi saat playing */
+        .eq {
+            display: none;
+            align-items: flex-end;
+            gap: 2px;
+            height: 16px;
+        }
+
+        .eq.show {
+            display: flex;
+        }
+
+        .eq span {
+            width: 3px;
+            background: #ff80b5;
+            border-radius: 2px;
+            animation: eq 0.6s ease-in-out infinite alternate;
+        }
+
+        .eq span:nth-child(1) {
+            height: 6px;
+            animation-delay: 0s;
+        }
+
+        .eq span:nth-child(2) {
+            height: 12px;
+            animation-delay: 0.15s;
+        }
+
+        .eq span:nth-child(3) {
+            height: 8px;
+            animation-delay: 0.3s;
+        }
+
+        @keyframes eq {
+            from {
+                transform: scaleY(0.4);
+            }
+
+            to {
+                transform: scaleY(1);
+            }
+        }
+
+        .sp-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 0 18px;
+        }
+
+        /* Track item */
+        .sp-track {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .sp-track:last-child {
+            border-bottom: none;
+        }
+
+        .sp-track:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .sp-track:active {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .sp-track.playing {
+            background: rgba(255, 128, 181, 0.12);
+        }
+
+        .sp-track-num {
+            width: 20px;
+            font-size: 13px;
+            color: #f0a0c0;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sp-track-num.active-num {
+            color: #ff80b5;
+            font-size: 16px;
+        }
+
+        .sp-track-info {
+            flex: 1;
+        }
+
+        .sp-track-name {
+            font-size: 14px;
+            color: #ffe0ef;
+            font-weight: 500;
+        }
+
+        .sp-track-name.active-name {
+            color: #ff80b5;
+        }
+
+        .sp-track-artist {
+            font-size: 12px;
+            color: #c07090;
+            margin-top: 2px;
+        }
+
+        .sp-track-dur {
+            font-size: 13px;
+            color: #c07090;
+        }
+
+        /* YouTube hidden player */
+        #yt-container {
+            position: fixed;
+            bottom: -9999px;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .lanjut-btn {
+            background: #c0185e;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 16px 52px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            animation: fadeUp 0.5s 0.3s ease both;
+            transition: transform 0.15s, background 0.15s;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .lanjut-btn:active {
+            transform: scale(0.95);
+            background: #8f1045;
+        }
+
+        @keyframes bounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5) translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ══ LAYAR 4: BIRTHDAY MESSAGE ══ */
+        #message {
+            background: linear-gradient(160deg, #ffe0ef 0%, #ffc2d9 50%, #ffadd0 100%);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .msg-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 420px;
+            padding: 60px 28px 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .msg-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: #9b1a4e;
+            text-align: left;
+            line-height: 1.2;
+            opacity: 0;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+
+        .msg-line {
+            width: 5px;
+            background: #c0185e;
+            border-radius: 4px;
+            align-self: stretch;
+            min-height: 80px;
+            opacity: 0;
+            animation: fadeUp 0.5s 0.4s ease both;
+        }
+
+        .msg-body-wrap {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .msg-body {
+            font-size: 16px;
+            line-height: 1.75;
+            color: #7a1040;
+            text-align: left;
+            flex: 1;
+            min-height: 120px;
+        }
+
+        .msg-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #c0185e;
+            vertical-align: text-bottom;
+            animation: blink 0.7s step-end infinite;
+            margin-left: 1px;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .msg-wa-btn.show {
+            animation: fadeUp 0.5s ease both;
+            opacity: 1;
+        }
+
+        .msg-wa-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Floating hearts */
+        .float-heart {
+            position: absolute;
+            pointer-events: none;
+            font-size: 22px;
+            animation: floatUp linear infinite;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0.5) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            80% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(-120px) scale(1.1) rotate(20deg);
+                opacity: 0;
+            }
+        }
+
+        .float-star {
+            position: absolute;
+            pointer-events: none;
+            font-size: 16px;
+            animation: floatUp linear infinite;
+            opacity: 0;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LAYAR 1: PIN -->
+    <div class="screen active" id="lock">
+        <h1>Masukkan PIN</h1>
+        <div class="pin-box" id="pinBox">
+            <div class="dot" id="d1"></div>
+            <div class="dot" id="d2"></div>
+            <div class="dot" id="d3"></div>
+            <div class="dot" id="d4"></div>
+            <div class="dot" id="d5"></div>
+            <div class="dot" id="d6"></div>
+        </div>
+        <div class="keypad">
+            <div class="key" onclick="press('1')">1</div>
+            <div class="key" onclick="press('2')">2</div>
+            <div class="key" onclick="press('3')">3</div>
+            <div class="key" onclick="press('4')">4</div>
+            <div class="key" onclick="press('5')">5</div>
+            <div class="key" onclick="press('6')">6</div>
+            <div class="key" onclick="press('7')">7</div>
+            <div class="key" onclick="press('8')">8</div>
+            <div class="key" onclick="press('9')">9</div>
+            <div class="key empty"></div>
+            <div class="key" onclick="press('0')">0</div>
+            <div class="key delete" onclick="hapus()">⌫</div>
+        </div>
+    </div>
+
+    <!-- LAYAR 2: hi -->
+    <div class="screen" id="next">
+        <img class="sticker" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdXp6MTNqaHcwdWloMnd1dXYzMGo4cnFrYjFtazFhc3hhNjBzY2w2dyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/Yi8MknjPjvh5Q0rtZz/giphy.gif" alt="stiker" />
+        <p class="greeting">hi, nadabeningg🖐️</p>
+        <button class="tap-btn" onclick="goSpotify()">klik inii</button>
+    </div>
+
+    <!-- LAYAR 3: SPOTIFY CARD -->
+    <div class="screen" id="spotify">
+        <div class="sp-card">
+
+            <div class="sp-top">
+                <img class="sp-cover" id="sp-cover-img"
+                    src="https://i.pinimg.com/736x/2b/3c/4d/2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e.jpg"
+                    onerror="this.src='https://via.placeholder.com/110x110/f5c0d8/9b1a4e?text=♡'" alt="cover" />
+                <div class="sp-info">
+                    <span style="font-size:22px;align-self:flex-end;">🎵</span>
+                    <p class="sp-title" id="sp-now-title">Jatuh Suka</p>
+                    <p class="sp-artist" id="sp-now-artist">Tulus</p>
+                    <div class="sp-save">⊕ Save on Spotify</div>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="sp-progress-wrap">
+                <div class="sp-progress-bar">
+                    <div class="sp-progress-fill" id="sp-fill"></div>
+                </div>
+                <div class="sp-time">
+                    <span id="sp-cur">0:00</span>
+                    <span id="sp-dur">0:00</span>
+                </div>
+            </div>
+
+            <div class="sp-controls">
+                <span class="sp-preview-badge">Preview</span>
+                <div class="sp-btns">
+                    <span onclick="prevTrack()">⏮</span>
+                    <span onclick="nextTrack()">⏭</span>
+                    <span>···</span>
+                </div>
+                <button class="sp-play-btn" id="main-play-btn" onclick="togglePlay()">▶</button>
+            </div>
+
+            <div class="sp-divider"></div>
+
+            <!-- Daftar lagu -->
+            <div class="sp-track" id="track-0" onclick="selectTrack(0)">
+                <div class="sp-track-num active-num" id="num-0">▶</div>
+                <div class="sp-track-info">
+                    <div class="sp-track-name active-name">Jatuh Suka</div>
+                    <div class="sp-track-artist">Tulus</div>
+                </div>
+                <div class="sp-track-dur">04:05</div>
+            </div>
+            <div class="sp-track" id="track-1" onclick="selectTrack(1)">
+                <div class="sp-track-num" id="num-1">2</div>
+                <div class="sp-track-info">
+                    <div class="sp-track-name">Dia</div>
+                    <div class="sp-track-artist">Maliq & D'Essentials</div>
+                </div>
+                <div class="sp-track-dur">04:38</div>
+            </div>
+            <div class="sp-track" id="track-2" onclick="selectTrack(2)">
+                <div class="sp-track-num" id="num-2">3</div>
+                <div class="sp-track-info">
+                    <div class="sp-track-name">Jatuh Hati</div>
+                    <div class="sp-track-artist">Raisa</div>
+                </div>
+                <div class="sp-track-dur">03:50</div>
+            </div>
+
+        </div>
+
+        <button class="lanjut-btn" onclick="goMessage()">
+            Lanjut →
+        </button>
+    </div>
+
+    <!-- LAYAR 4: BIRTHDAY MESSAGE -->
+    <div class="screen" id="message">
+        <!-- Floating hearts & stars (diisi JS) -->
+        <div id="hearts-container"></div>
+
+        <div class="msg-inner">
+            <p class="msg-title">🤍 Semangaatt yaa nadabening utbknyaa 🤍</p>
+            <div class="msg-body-wrap">
+                <div class="msg-line"></div>
+                <p class="msg-body" id="msg-text"><span class="msg-cursor"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HTML5 Audio Player (tersembunyi) -->
+    <audio id="audio-player" preload="none"></audio>
+
+    <script>
+        /* ══ DATA LAGU ══ */
+        const songs = [
+            {
+                title: "Jatuh Suka",
+                artist: "Tulus",
+                dur: "4:05",
+                deezerQuery: "Jatuh Suka Tulus",
+                preview: null,
+                cover: null
+            },
+            {
+                title: "Dia",
+                artist: "Maliq & D'Essentials",
+                dur: "4:38",
+                deezerQuery: "Dia Maliq D'Essentials",
+                preview: null,
+                cover: null
+            },
+            {
+                title: "Jatuh Hati",
+                artist: "Raisa",
+                dur: "3:50",
+                deezerQuery: "Jatuh Hati Raisa",
+                preview: null,
+                cover: null
+            }
+        ];
+
+        let currentTrack = 0;
+        let isPlaying = false;
+        let progressInterval = null;
+        const audio = document.getElementById('audio-player');
+
+        /* ── Event listener HTML5 Audio ── */
+        audio.addEventListener('play', () => {
+            isPlaying = true;
+            document.getElementById('main-play-btn').textContent = '⏸';
+            startProgress();
+        });
+        audio.addEventListener('pause', () => {
+            isPlaying = false;
+            document.getElementById('main-play-btn').textContent = '▶';
+            stopProgress();
+        });
+        audio.addEventListener('ended', () => {
+            isPlaying = false;
+            document.getElementById('main-play-btn').textContent = '▶';
+            stopProgress();
+            nextTrack();
+        });
+        audio.addEventListener('error', () => {
+            console.warn('Audio error, coba lagu berikutnya');
+        });
+
+        /* ── Ambil preview URL + cover dari Deezer ── */
+        async function fetchPreview(idx) {
+            if (songs[idx].preview) return songs[idx].preview;
+            try {
+                // Gunakan JSONP karena Deezer tidak support CORS fetch langsung
+                return new Promise((resolve) => {
+                    const cb = 'deezerCb_' + idx + '_' + Date.now();
+                    window[cb] = function (data) {
+                        delete window[cb];
+                        document.getElementById('deezer-script-' + idx)?.remove();
+                        if (data && data.data && data.data[0]) {
+                            const track = data.data[0];
+                            songs[idx].preview = track.preview || null;
+                            // Simpan cover art album dari Deezer
+                            songs[idx].cover = (track.album && track.album.cover_medium)
+                                ? track.album.cover_medium
+                                : null;
+                            resolve(songs[idx].preview);
+                        } else {
+                            resolve(null);
+                        }
+                    };
+                    const s = document.createElement('script');
+                    s.id = 'deezer-script-' + idx;
+                    s.src = 'https://api.deezer.com/search?q=' + encodeURIComponent(songs[idx].deezerQuery) + '&limit=1&output=jsonp&callback=' + cb;
+                    s.onerror = () => { delete window[cb]; resolve(null); };
+                    document.head.appendChild(s);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /* Prefetch semua preview saat halaman load */
+        async function prefetchAll() {
+            for (let i = 0; i < songs.length; i++) {
+                await fetchPreview(i);
+            }
+        }
+        prefetchAll();
+
+        /* ── Progress bar ── */
+        function startProgress() {
+            stopProgress();
+            progressInterval = setInterval(() => {
+                const cur = audio.currentTime;
+                const dur = audio.duration || 0;
+                if (!dur) return;
+                const pct = (cur / dur) * 100;
+                document.getElementById('sp-fill').style.width = pct + '%';
+                document.getElementById('sp-cur').textContent = fmtTime(cur);
+                document.getElementById('sp-dur').textContent = fmtTime(dur);
+            }, 500);
+        }
+        function stopProgress() {
+            clearInterval(progressInterval);
+        }
+        function fmtTime(s) {
+            const m = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return m + ':' + (sec < 10 ? '0' : '') + sec;
+        }
+
+        /* ── Kontrol ── */
+        function togglePlay() {
+            if (!audio.src) {
+                selectTrack(currentTrack);
+                return;
+            }
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                audio.play().catch(e => console.warn('Play gagal:', e));
+            }
+        }
+
+        async function selectTrack(idx) {
+            // Reset semua track UI
+            for (let i = 0; i < songs.length; i++) {
+                document.getElementById('track-' + i).classList.remove('playing');
+                const num = document.getElementById('num-' + i);
+                num.classList.remove('active-num');
+                num.textContent = i + 1;
+                document.querySelectorAll('#track-' + i + ' .sp-track-name')[0].classList.remove('active-name');
+            }
+
+            currentTrack = idx;
+            const s = songs[idx];
+
+            // Update UI track aktif
+            document.getElementById('track-' + idx).classList.add('playing');
+            const numEl = document.getElementById('num-' + idx);
+            numEl.classList.add('active-num');
+            numEl.textContent = '⏳';
+            document.querySelectorAll('#track-' + idx + ' .sp-track-name')[0].classList.add('active-name');
+
+            // Update header
+            document.getElementById('sp-now-title').textContent = s.title;
+            document.getElementById('sp-now-artist').textContent = s.artist;
+
+            // Reset progress
+            document.getElementById('sp-fill').style.width = '0%';
+            document.getElementById('sp-cur').textContent = '0:00';
+            document.getElementById('sp-dur').textContent = s.dur;
+
+            // Stop audio lama
+            audio.pause();
+            audio.src = '';
+
+            // Ambil preview URL lalu putar
+            const previewUrl = await fetchPreview(idx);
+            if (previewUrl) {
+                audio.src = previewUrl;
+                audio.load();
+                try {
+                    await audio.play();
+                    numEl.textContent = '▶';
+                } catch (e) {
+                    console.warn('Autoplay diblokir:', e);
+                    numEl.textContent = idx + 1;
+                    document.getElementById('main-play-btn').textContent = '▶';
+                }
+            } else {
+                numEl.textContent = idx + 1;
+                console.warn('Preview tidak tersedia untuk:', s.title);
+            }
+        }
+
+        function nextTrack() {
+            selectTrack((currentTrack + 1) % songs.length);
+        }
+        function prevTrack() {
+            selectTrack((currentTrack - 1 + songs.length) % songs.length);
+        }
+
+        /* ══ PIN ══ */
+        let input = "";
+        const correct = "290508";
+
+        function press(num) {
+            if (input.length >= 6) return;
+            input += num;
+            updateDots();
+            if (input.length === 6) setTimeout(check, 250);
+        }
+        function hapus() {
+            input = input.slice(0, -1);
+            updateDots();
+        }
+        function updateDots() {
+            for (let i = 1; i <= 6; i++)
+                document.getElementById("d" + i).classList.toggle("filled", i <= input.length);
+        }
+        function check() {
+            if (input === correct) {
+                document.getElementById("lock").classList.remove("active");
+                document.getElementById("next").classList.add("active");
+            } else {
+                const p = document.getElementById("pinBox");
+                p.classList.add("shake");
+                p.addEventListener("animationend", () => p.classList.remove("shake"), { once: true });
+                input = ""; updateDots();
+            }
+        }
+        function goSpotify() {
+            document.getElementById("next").classList.remove("active");
+            document.getElementById("spotify").classList.add("active");
+        }
+
+        /* ══ LAYAR 4: BIRTHDAY MESSAGE ══ */
+        function goMessage() {
+            document.getElementById("spotify").classList.remove("active");
+            document.getElementById("message").classList.add("active");
+            spawnHearts();
+            startTypewriter();
+        }
+
+        /* Teks yang muncul pelan-pelan */
+        const birthdayText =
+            "Aku tau kamu lagi kepikiran tentang utbk tapii yang harus kamu tahu kamu udaah hebaat banget bisa ngelaluin semuanyaa.  " +
+            "Setiap jam, menit, detik yang kamu abisin buat belajar, setiap soal yang kamu kerjain itu adalah bentuk usaha yang udah kamu lakuin dan jujurr itu keren bgt, sekarang yang harus kamu lakuin adalah percaya sama diri kamu, " +
+            "karena aku yakin semua hal yang udah kamu laluin itu gaakan bikin kamu kecewa ko. jangan pernah biarin rasa takut kamu ngehalangin semua proses yang udah kamu laluin sejauh ini." +
+            "Jadi... Semangatt yaaa nadabeningg utbknnyaa, aku akan support kamu teruuss🤍🤍🤍";
+
+        function startTypewriter() {
+            const el = document.getElementById('msg-text');
+            const waBtn = document.getElementById('msg-wa-btn');
+            el.innerHTML = '<span class="msg-cursor"></span>';
+            let i = 0;
+            const speed = 38; // ms per karakter
+
+            function typeChar() {
+                if (i < birthdayText.length) {
+                    const cursor = el.querySelector('.msg-cursor');
+                    const char = document.createTextNode(birthdayText[i]);
+                    el.insertBefore(char, cursor);
+                    i++;
+                    setTimeout(typeChar, speed);
+                } else {
+                    // Sembunyikan kursor setelah selesai
+                    const cursor = el.querySelector('.msg-cursor');
+                    if (cursor) cursor.style.display = 'none';
+                    // Tampilkan tombol WhatsApp
+                    waBtn.classList.add('show');
+                }
+            }
+
+            // Mulai mengetik setelah 0.8 detik (beri waktu animasi title)
+            setTimeout(typeChar, 800);
+        }
+
+        /* Floating hearts & stars */
+        function spawnHearts() {
+            const container = document.getElementById('hearts-container');
+            container.innerHTML = '';
+            const emojis = ['🩷', '🤍', '💗', '⭐', '🌸', '💕', '🤍', '✨', '💖', '🌺'];
+
+            emojis.forEach((em, idx) => {
+                const el = document.createElement('span');
+                el.className = 'float-heart';
+                el.textContent = em;
+                el.style.left = (Math.random() * 90 + 2) + '%';
+                el.style.fontSize = (16 + Math.random() * 18) + 'px';
+                const dur = (5 + Math.random() * 6).toFixed(1);
+                const delay = (Math.random() * 4).toFixed(1);
+                el.style.animationDuration = dur + 's';
+                el.style.animationDelay = delay + 's';
+                container.appendChild(el);
+            });
+        }
+    </script>
+</body>
+
+</html>
